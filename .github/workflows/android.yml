@@ -77,6 +77,7 @@ jobs:
   device:
     name: Instrumented tests on Android emulator
     needs: build
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
