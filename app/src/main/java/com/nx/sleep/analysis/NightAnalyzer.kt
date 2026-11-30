@@ -169,7 +169,7 @@ object NightAnalyzer {
         val total = snores.sumOf { it.durationSec }
         val hours = nightMs / 3_600_000.0
         // Indice NX : secondes pondérées par l'intensité, rapportées à la durée de la nuit (0–100).
-        val score = if (hours <= 0) 0 else (weighted / (hours * 3600) * 300).roundToInt().coerceIn(0, 100)
+        val score = if (hours <= 0) 0 else (weighted / (hours * 3600) * 200).roundToInt().coerceIn(0, 100)
         val perEpoch = epochs.map { e ->
             e.startMs to snores.filter { it.startMs >= e.startMs && it.startMs < e.startMs + EPOCH_MS }.sumOf { it.durationSec }
         }

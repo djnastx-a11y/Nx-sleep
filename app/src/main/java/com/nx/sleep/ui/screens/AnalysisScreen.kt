@@ -129,7 +129,8 @@ private fun SleepTab(r: NightReport, all: List<NightReport>, events: List<EventE
             ScoreRing(r.sleepScore, "Score", size = 120.dp, stroke = 11.dp)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { Text("Score de sommeil", style = MaterialTheme.typography.titleMedium, color = Nx.Text); Spacer(Modifier.width(6.dp)); EstimateTag() }
+                Text("Score de sommeil", style = MaterialTheme.typography.titleMedium, color = Nx.Text)
+                Spacer(Modifier.height(4.dp)); EstimateTag()
                 Spacer(Modifier.height(4.dp))
                 Text(r.scoreReason, style = MaterialTheme.typography.bodySmall, color = Nx.TextDim)
                 Spacer(Modifier.height(6.dp))
@@ -155,7 +156,7 @@ private fun SleepTab(r: NightReport, all: List<NightReport>, events: List<EventE
     }
     Spacer(Modifier.height(14.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        MetricTile(Icons.Rounded.Bedtime, "Endormissement", r.sleepOnsetMs?.let { Fmt.time(it) } ?: "—", Modifier.weight(1f),
+        MetricTile(Icons.Rounded.Bedtime, "Endormi·e à", r.sleepOnsetMs?.let { Fmt.time(it) } ?: "—", Modifier.weight(1f),
             sub = r.latencyMin?.let { "après $it min" } ?: "données insuffisantes", accent = Nx.Success)
         MetricTile(Icons.Rounded.WarningAmber, "Réveils potentiels", r.wakeUps.size.toString(), Modifier.weight(1f),
             sub = r.wakeUps.take(3).joinToString(" · ") { Fmt.time(it) }.ifEmpty { "aucun détecté" }, accent = Nx.Warning)

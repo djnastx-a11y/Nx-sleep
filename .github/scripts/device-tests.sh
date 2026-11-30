@@ -49,7 +49,7 @@ adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard;
 adb shell am start -n $PKG/com.nx.sleep.MainActivity --ez open_recording true; sleep 3
 shot 07-nuit-apres-verrouillage
 log "plantage forcé du processus pendant la nuit"
-PID=$(adb shell pidof $PKG); adb shell am crash $PKG || adb shell kill -9 "$PID"; sleep 5
+PID=$(adb shell pidof $PKG); adb shell am crash $PKG || { adb root; sleep 3; adb shell kill -9 "$PID"; }; sleep 5; adb shell input keyevent KEYCODE_BACK
 adb shell pidof $PKG && log "processus encore présent" || log "processus tué"
 adb shell am start -W -n $PKG/com.nx.sleep.MainActivity; sleep 5
 expect "récupérées"; shot 08-recuperation
@@ -60,7 +60,7 @@ tap "Respiration"; shot 12-analyse-respiration
 # Deuxième nuit arrêtée proprement (maintien 2,6 s du bouton)
 tap "Accueil"; tap "Démarrer ma nuit"; sleep 40
 hold "Maintenir pour terminer"; sleep 6
-expect "Analyse de la nuit"; shot 13-fin-de-nuit
+expect "Respiration"; shot 13-fin-de-nuit
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL|Native Heap|Dalvik Heap" > "$OUT/meminfo.txt" || true
 adb logcat -d | grep -iE "nxsleep|AndroidRuntime|FATAL" > "$OUT/logcat.txt" || true
 log "résultat : $RESULT"

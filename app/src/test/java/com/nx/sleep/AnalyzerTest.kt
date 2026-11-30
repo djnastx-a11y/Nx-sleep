@@ -63,7 +63,7 @@ class AnalyzerTest {
         assertEquals(50, r.snore.countBySeverity[Intensity.LIGHT])
         assertEquals(30, r.snore.countBySeverity[Intensity.MODERATE])
         assertEquals(20, r.snore.countBySeverity[Intensity.LOUD])
-        assertTrue(r.snore.score in 1..10)
+        assertTrue(r.snore.score in 1..7)
         assertEquals(5, r.snore.loudest.size)
         assertTrue(r.snore.loudest.all { it.aboveFloorDb >= 26 })
     }
