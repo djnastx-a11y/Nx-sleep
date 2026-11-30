@@ -82,23 +82,27 @@ fun ActivityTimeline(
     val reveal = rememberReveal(segments.size)
     Canvas(
         modifier.fillMaxWidth().height(height).pointerInput(start, end) {
-            detectTapGestures { o -> onSelect?.invoke(start + ((end - start) * (o.x / size.width)).toLong()) }
+            detectTapGestures { o -> val g = 40.dp.toPx(); onSelect?.invoke(start + ((end - start) * ((o.x - g).coerceAtLeast(0f) / (size.width - g))).toLong()) }
         },
     ) {
-        val bottom = size.height - 18f
+        val bottom = size.height - 18.dp.toPx()
+        val gutter = 40.dp.toPx()
         val span = (end - start).coerceAtLeast(1).toFloat()
+        val w = size.width - gutter
+        fun xOf(t: Long) = gutter + w * (t - start) / span
         val levels = mapOf(EpochState.CALM to 0.82f, EpochState.LIGHT to 0.5f, EpochState.AGITATED to 0.18f)
         val cols = mapOf(EpochState.CALM to Nx.Indigo, EpochState.LIGHT to Nx.VioletSoft, EpochState.AGITATED to Nx.Pink)
         // Libellés de niveaux
         listOf("Calme" to 0.82f, "Léger" to 0.5f, "Agité" to 0.18f).forEach { (l, y) ->
-            drawLine(Color(0x0FFFFFFF), Offset(0f, bottom * (1 - y) + 0f), Offset(size.width, bottom * (1 - y)), 1f)
-            drawText(tm.measure(l, axisStyle), topLeft = Offset(0f, bottom * (1 - y) - 14f))
+            drawLine(Color(0x0FFFFFFF), Offset(gutter, bottom * (1 - y)), Offset(size.width, bottom * (1 - y)), 1f)
+            val t = tm.measure(l, axisStyle)
+            drawText(t, topLeft = Offset(0f, bottom * (1 - y) - t.size.height / 2))
         }
         val visibleEnd = start + (span * reveal).toLong()
         for (s in segments) {
             if (s.startMs > visibleEnd) continue
-            val x0 = size.width * (s.startMs - start) / span
-            val x1 = size.width * (minOf(s.endMs, visibleEnd) - start) / span
+            val x0 = xOf(s.startMs)
+            val x1 = xOf(minOf(s.endMs, visibleEnd))
             if (s.state == EpochState.GAP) {
                 drawRect(Color(0x10FFFFFF), Offset(x0, 0f), Size(x1 - x0, bottom)); continue
             }
@@ -108,16 +112,16 @@ fun ActivityTimeline(
             drawRoundRect(Brush.verticalGradient(listOf(c, c.copy(alpha = 0.15f)), startY = y, endY = bottom), Offset(x0, y), Size(maxOf(1.5f, x1 - x0), bottom - y), CornerRadius(3f))
         }
         onsetMs?.let {
-            val x = size.width * (it - start) / span
+            val x = xOf(it)
             drawLine(Nx.Success, Offset(x, 0f), Offset(x, bottom), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f)))
             drawCircle(Nx.Success, 5f, Offset(x, 6f))
         }
-        for (w in wakeUps) {
-            val x = size.width * (w - start) / span
+        for (wk in wakeUps) {
+            val x = xOf(wk)
             drawCircle(Nx.Warning, 5f, Offset(x, 6f)); drawLine(Nx.Warning.copy(alpha = 0.6f), Offset(x, 6f), Offset(x, bottom), 1.5f)
         }
-        selectedMs?.let { drawLine(Color.White, Offset(size.width * (it - start) / span, 0f), Offset(size.width * (it - start) / span, bottom), 2f) }
-        hourTicks(tm, start, end, 0f, bottom)
+        selectedMs?.let { drawLine(Color.White, Offset(xOf(it), 0f), Offset(xOf(it), bottom), 2f) }
+        hourTicksShifted(tm, start, end, bottom, gutter)
     }
 }
 
@@ -142,7 +146,7 @@ fun TimeBars(
             .pointerInput(values) { detectTapGestures { o -> indexAt(o.x, size.width.toFloat())?.let { onSelect?.invoke(it) } } }
             .pointerInput(values) { detectDragGestures { ch, _ -> indexAt(ch.position.x, size.width.toFloat())?.let { onSelect?.invoke(it) } } },
     ) {
-        val bottom = size.height - 18f
+        val bottom = size.height - 18.dp.toPx()
         val span = (end - start).coerceAtLeast(1).toFloat()
         val bw = maxOf(2f, size.width * 30_000f / span - 1f)
         drawLine(Color(0x22FFFFFF), Offset(0f, bottom), Offset(size.width, bottom), 1f)
@@ -173,7 +177,7 @@ fun LineChart(
     val tm = rememberTextMeasurer()
     val reveal = rememberReveal(points.size)
     Canvas(modifier.fillMaxWidth().height(height)) {
-        val bottom = size.height - 18f; val left = 30f
+        val bottom = size.height - 18.dp.toPx(); val left = 30f
         val span = (end - start).coerceAtLeast(1).toFloat()
         fun x(t: Long) = left + (size.width - left) * (t - start) / span
         fun y(v: Double) = bottom - (bottom - 8) * ((v - yMin) / (yMax - yMin)).toFloat().coerceIn(0f, 1f)
@@ -224,7 +228,7 @@ fun TrendBars(
     val max = maxValue ?: (items.mapNotNull { it.value }.maxOrNull()?.takeIf { it > 0 } ?: 1.0)
     Canvas(modifier.fillMaxWidth().height(height)) {
         if (items.isEmpty()) return@Canvas
-        val bottom = size.height - 18f; val top = 16f
+        val bottom = size.height - 18.dp.toPx(); val top = 18.dp.toPx()
         val slot = size.width / items.size
         val bw = minOf(26f * density, slot * 0.58f)
         items.forEachIndexed { i, it ->

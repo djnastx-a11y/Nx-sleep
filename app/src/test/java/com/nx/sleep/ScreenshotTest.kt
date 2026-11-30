@@ -109,7 +109,7 @@ object Sim {
             override fun onEpoch(epoch: EpochData) { epochs += EpochEntity(0, id, epoch.startMs, epoch.meanDb, epoch.peakDb, epoch.floorDb, epoch.activity, epoch.events, epoch.bpm, epoch.bpmConfidence) }
             override fun onEvent(event: RawEvent) {
                 val c = clf.classify(event.pcm, event.lowRatio, event.flatness, event.durationSec, null)
-                val type = if (event.lowRatio > 0.55) SoundClass.SNORE else if (event.durationSec < 1.0) SoundClass.MOVEMENT else c.type
+                val type = if (event.lowRatio > 0.55 && event.durationSec >= 0.8) SoundClass.SNORE else if (event.durationSec < 1.0) SoundClass.MOVEMENT else c.type
                 events += EventEntity(++eid, id, event.startMs, event.endMs, type.name, if (type == SoundClass.SNORE) 0.82 else 0.6, null,
                     event.peakDb, event.meanDb, event.floorDb, clipPath = "/sim/$eid.wav")
             }
@@ -121,11 +121,11 @@ object Sim {
         for (f in s.frames(total) { t ->
             val m = t / 60
             when {
-                m < 18 -> s.breathingFrame(t, 16.0) + if ((t % 47) < 0.6) s.rustle(t % 47, 0.6, 4000.0) else 0.0
-                (m % 90) in 40.0..70.0 -> s.breathingFrame(t, 13.0, breathAmp = 120.0) + s.snore((t % 4.2), 1.5, snoreLevel * (1 + 0.6 * kotlin.math.sin(t / 300)))
+                m < 18 -> s.breathingFrame(t, 16.0, breathAmp = 60.0) + if ((t % 47) < 0.6) s.rustle(t % 47, 0.6, 4000.0) else 0.0
+                (m % 90) in 40.0..70.0 -> s.breathingFrame(t, 13.0, breathAmp = 50.0) + s.snore((t % 4.2), 1.5, snoreLevel * (1 + 0.6 * kotlin.math.sin(t / 300)))
                 m in 200.0..203.0 -> s.rustle(t % 5, 2.0, 5000.0) + s.noise(40.0)
                 m in 300.0..300.4 -> s.noise(30.0)
-                else -> s.breathingFrame(t, 13.5)
+                else -> s.breathingFrame(t, 13.5, breathAmp = 60.0)
             }
         }) engine.feedFrame(f)
         engine.finish()
@@ -133,7 +133,7 @@ object Sim {
     }
 
     private val nights by lazy {
-        listOf(simulate(1, base, 7.6, 11, 5000.0), simulate(2, base - day + 1_500_000, 6.9, 12, 7000.0), simulate(3, base - 2 * day - 900_000, 7.2, 13, 3500.0))
+        listOf(simulate(1, base, 7.6, 11, 900.0), simulate(2, base - day + 1_500_000, 6.9, 12, 1600.0), simulate(3, base - 2 * day - 900_000, 7.2, 13, 500.0))
     }
     val reports: List<NightReport> by lazy { nights.map { NightAnalyzer.analyze(it.first, it.second, it.third) } }
     val events: List<EventEntity> by lazy { nights.first().third }

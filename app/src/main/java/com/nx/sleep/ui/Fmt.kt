@@ -16,7 +16,7 @@ object Fmt {
     fun shortDate(ms: Long): String = SimpleDateFormat("EEE d MMM", fr).format(Date(ms)).replaceFirstChar { it.uppercase() }
     fun dayMonth(ms: Long): String = SimpleDateFormat("d MMM", fr).format(Date(ms))
     fun month(ms: Long): String = SimpleDateFormat("MMMM yyyy", fr).format(Date(ms)).replaceFirstChar { it.uppercase() }
-    fun weekday1(ms: Long): String = SimpleDateFormat("EEEEE", fr).format(Date(ms)).uppercase()
+    fun weekday1(ms: Long): String = SimpleDateFormat("EEE", fr).format(Date(ms)).trimEnd('.').take(3).replaceFirstChar { it.uppercase() }
 
     /** Nuit « du » : une nuit commencée après minuit appartient à la veille. */
     fun nightDay(ms: Long): Long = Calendar.getInstance().apply {

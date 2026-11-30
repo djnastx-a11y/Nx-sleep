@@ -100,14 +100,14 @@ class RecordingEngineTest {
         var n = 0
         for (f in s.frames(8 * 3600.0) { t -> s.breathingFrame(t, 13.0, breathAmp = 70.0) + if ((t % 600) in 100.0..160.0) s.snore((t % 600 - 100) % 4.0, 1.3) else 0.0 }) {
             engine.feedFrame(f)
-            if (++n % 36000 == 0) maxUsed = maxOf(maxUsed, rt.totalMemory() - rt.freeMemory())
+            if (++n % 36000 == 0) { System.gc(); maxUsed = maxOf(maxUsed, rt.totalMemory() - rt.freeMemory()) }
         }
         engine.finish()
         val secs = (System.nanoTime() - t0) / 1e9
         println("8h simulées en %.1f s · époques=%d · événements=%d · mémoire max=%d Mo".format(secs, c.epochs, c.events, maxUsed / 1048576))
         assertEquals(960, c.epochs)
         assertTrue("événements ${c.events}", c.events in 600..900) // 48 épisodes × 15 ronflements
-        assertTrue("mémoire stable (< 200 Mo d'écart)", maxUsed - before < 200L * 1048576)
+        assertTrue("mémoire vivante stable (< 64 Mo d'écart, mesurée après GC)", maxUsed - before < 64L * 1048576)
         assertEquals(8 * 3600 * 1000L, engine.elapsedMs)
     }
 }

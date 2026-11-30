@@ -80,8 +80,8 @@ fun NxBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.()
     val stars = remember { List(70) { Triple(Random(it * 31).nextFloat(), Random(it * 17 + 3).nextFloat(), Random(it * 7 + 1).nextFloat()) } }
     Box(
         modifier.fillMaxSize().background(Nx.backdrop).drawBehind {
-            drawCircle(Brush.radialGradient(listOf(Color(0x447C3AED), Color.Transparent), center = Offset(size.width * 0.85f, size.height * 0.05f), radius = size.width * 0.9f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x302563EB), Color.Transparent), center = Offset(0f, size.height * 0.45f), radius = size.width * 0.8f))
+            Offset(size.width * 0.85f, size.height * 0.05f).let { c -> drawCircle(Brush.radialGradient(listOf(Color(0x447C3AED), Color.Transparent), center = c, radius = size.width * 0.9f), radius = size.width * 0.9f, center = c) }
+            Offset(0f, size.height * 0.45f).let { c -> drawCircle(Brush.radialGradient(listOf(Color(0x302563EB), Color.Transparent), center = c, radius = size.width * 0.8f), radius = size.width * 0.8f, center = c) }
             for ((x, y, s) in stars) drawCircle(Color.White.copy(alpha = 0.08f + s * 0.25f), radius = 0.6f + s * 1.3f, center = Offset(x * size.width, y * size.height * 0.6f))
         },
         content = content,

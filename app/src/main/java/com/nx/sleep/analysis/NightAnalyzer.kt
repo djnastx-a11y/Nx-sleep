@@ -80,11 +80,15 @@ object NightAnalyzer {
         val disturbing = typed.filter { it.second in setOf(SoundClass.MOVEMENT, SoundClass.SPEECH, SoundClass.COUGH, SoundClass.UNKNOWN) }.map { it.first }
 
         // États par époque (calme / léger / agité). Les ronflements témoignent d'un sommeil : ils ne rendent pas une époque agitée.
+        val sleepSounds = typed.filter { it.second == SoundClass.SNORE || it.second == SoundClass.BREATHING }.map { it.first }
         val states = epochs.map { e ->
-            val dist = disturbing.count { it.startMs >= e.startMs && it.startMs < e.startMs + EPOCH_MS }
+            val inEpoch = { ev: EventEntity -> ev.startMs >= e.startMs && ev.startMs < e.startMs + EPOCH_MS }
+            val dist = disturbing.count(inEpoch)
+            // Une activité sonore faite uniquement de respiration ou de ronflement reste compatible avec le sommeil.
+            val unexplained = e.activity > 0.15 && sleepSounds.none(inEpoch)
             val st = when {
                 dist >= 2 || e.activity > 0.35 && dist >= 1 -> EpochState.AGITATED
-                dist == 1 || e.activity > 0.15 -> EpochState.LIGHT
+                dist == 1 || unexplained -> EpochState.LIGHT
                 else -> EpochState.CALM
             }
             e.startMs to st
