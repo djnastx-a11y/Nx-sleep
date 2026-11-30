@@ -1,0 +1,1 @@
+Samples from ESC-50 (K. J. Piczak, "ESC: Dataset for Environmental Sound Classification", ACM MM 2015), licence CC BY-NC 3.0, resampled to 16 kHz. Test assets only, not shipped in the app.
