@@ -52,9 +52,13 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += "tflite" }
     packaging { resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/LICENSE*") }
+    lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("MissingTranslation", "ExpiredTargetSdkVersion") }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.maxHeapSize = "3g" }
+        unitTests.all {
+            it.maxHeapSize = "3g"
+            it.testLogging { events("failed", "standardOut"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; showStandardStreams = true }
+        }
     }
 }
 

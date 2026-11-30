@@ -1,8 +1,8 @@
 package com.nx.sleep.ui.screens
 
-import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,7 +69,7 @@ fun RecordingScreen(live: LiveState, dimByDefault: Boolean, onStop: () -> Unit, 
     var dim by remember { mutableStateOf(false) }
     var lastTouch by remember { mutableLongStateOf(nowProvider()) }
     LaunchedEffect(Unit) { while (true) { now = nowProvider(); if (dimByDefault && !dim && now - lastTouch > 45_000) dim = true; delay(500) } }
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
     DisposableEffect(dim) {
         // En mode veille l'écran reste allumé au minimum (noir OLED) ; sinon on laisse le système le verrouiller normalement.
         activity?.window?.let { w ->

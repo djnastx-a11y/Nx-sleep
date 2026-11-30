@@ -129,8 +129,12 @@ class FrameAnalyzer(val sampleRate: Int = 16000, val fftSize: Int = 2048) {
  */
 class NoiseFloor(initialDb: Double = -60.0) {
     var value = initialDb; private set
-    fun update(db: Double) {
-        value = if (db < value) 0.9 * value + 0.1 * db else 0.9995 * value + 0.0005 * db
+    fun update(db: Double, stationary: Boolean = false) {
+        value = when {
+            db < value -> 0.9 * value + 0.1 * db
+            stationary -> 0.97 * value + 0.03 * db // bruit continu et plat (ventilateur) : absorbé en quelques secondes
+            else -> 0.9995 * value + 0.0005 * db
+        }
     }
 }
 
@@ -158,12 +162,13 @@ object BreathingRate {
             for (i in 0 until n - lag) s += x[i] * x[i + lag]
             ac[lag] = s / energy * n / (n - lag)
         }
-        var best = -1; var bestVal = 0.0
-        for (lag in minLag..maxLag) {
-            val v = ac[lag]
-            if (v > ac[lag - 1] && v >= ac[lag + 1] && v > bestVal) { best = lag; bestVal = v }
-        }
-        if (best < 0 || bestVal < 0.3) return null
+        val peaks = (minLag..maxLag).filter { ac[it] > ac[it - 1] && ac[it] >= ac[it + 1] }
+        val maxVal = peaks.maxOfOrNull { ac[it] } ?: return null
+        // Les multiples de la période donnent des pics presque aussi hauts : on retient le plus court pic
+        // proche du maximum, pour éviter de diviser la fréquence par 2 ou 3 (erreur d'octave).
+        val best = peaks.first { ac[it] >= 0.85 * maxVal }
+        val bestVal = ac[best]
+        if (bestVal < 0.3) return null
         // Interpolation parabolique pour une précision sub-échantillon
         val a = ac[best - 1]; val b = ac[best]; val c = ac[best + 1]
         val denom = a - 2 * b + c

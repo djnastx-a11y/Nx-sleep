@@ -118,7 +118,7 @@ class RecordingEngine(
         }
         // Un bruit stationnaire (ventilateur) qui dure : on l'absorbe plus vite dans le fond.
         val stationary = inEvent && evFrames > 60 && evFlat / evFrames > 0.45
-        if (!inEvent || stationary) floor.update(f.db) else floor.update(minOf(f.db, floor.value + 0.5))
+        if (stationary) floor.update(f.db, stationary = true) else if (!inEvent) floor.update(f.db) else floor.update(minOf(f.db, floor.value + 0.5))
         floorDb = floor.value
 
         // --- respiration ---

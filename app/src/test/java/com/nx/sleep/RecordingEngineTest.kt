@@ -98,7 +98,7 @@ class RecordingEngineTest {
         val t0 = System.nanoTime()
         var maxUsed = 0L
         var n = 0
-        for (f in s.frames(8 * 3600.0) { t -> s.breathingFrame(t, 13.0) + if ((t % 600) in 100.0..160.0) s.snore((t % 600 - 100) % 4.0, 1.3) else 0.0 }) {
+        for (f in s.frames(8 * 3600.0) { t -> s.breathingFrame(t, 13.0, breathAmp = 70.0) + if ((t % 600) in 100.0..160.0) s.snore((t % 600 - 100) % 4.0, 1.3) else 0.0 }) {
             engine.feedFrame(f)
             if (++n % 36000 == 0) maxUsed = maxOf(maxUsed, rt.totalMemory() - rt.freeMemory())
         }

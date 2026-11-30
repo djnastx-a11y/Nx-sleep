@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -40,6 +43,16 @@ jobs:
           ls -la app/build/outputs/apk/*/
           "$BT/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | head -5 || true
           "$BT/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk || true
+      - name: Publish CI outputs (draft release, private)
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p ci-out
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/debug/app-debug.apk ci-out/ 2>/dev/null || true
+          (cd app/build/outputs && zip -qr ../../../ci-out/screenshots.zip roborazzi) || true
+          (cd app/build && zip -qr ../../ci-out/test-results.zip test-results reports) || true
+          TAG="ci-${GITHUB_SHA::12}"
+          gh release create "$TAG" --draft --title "CI $TAG" --notes "Sorties CI (brouillon privé)" --target "$GITHUB_SHA" ci-out/* || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -93,3 +106,9 @@ jobs:
         with:
           name: device-results-api${{ matrix.api }}
           path: device-out/
+      - name: Publish device outputs to the CI draft release
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          zip -qr device-api${{ matrix.api }}.zip device-out || true
+          gh release upload "ci-${GITHUB_SHA::12}" device-api${{ matrix.api }}.zip --clobber || true
