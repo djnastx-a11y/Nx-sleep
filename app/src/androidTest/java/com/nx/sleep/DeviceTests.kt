@@ -51,7 +51,7 @@ class DeviceTests {
     private fun play(file: File): Long {
         val latch = CountDownLatch(1); var duration = -1L; var error: Exception? = null
         inst.runOnMainSync {
-            val p = ExoPlayer.Builder(ctx).build()
+            val p = com.nx.sleep.ui.Players.build(ctx)
             p.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_READY) { duration = p.duration; p.release(); latch.countDown() } }
                 override fun onPlayerError(e: androidx.media3.common.PlaybackException) { error = e; p.release(); latch.countDown() }
@@ -101,9 +101,9 @@ class DeviceTests {
         assertNotNull(n.endedAt)
         val audio = File(n.audioPath!!)
         assertTrue("fichier AAC de la nuit (${audio.length()} o)", audio.length() > 50_000)
-        assertTrue(play(audio) > 55_000)
+        val d = play(audio); assertTrue("durée de la nuit intégrale $d", d > 55_000)
         val report = runBlocking { app.repository.report(nightId)!! }
-        assertTrue(report.durationMin >= 1)
+        assertTrue("durée rapport ${report.durationMin}", report.durationMin >= 1)
         runBlocking { app.settings.update { it.copy(recordMode = RecordMode.EVENTS) } }
     }
 

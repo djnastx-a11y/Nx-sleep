@@ -92,7 +92,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val playerState = MutableStateFlow(PlayerState())
     private val player get() = playerState.value
 
-    private fun exo(): ExoPlayer = exo ?: ExoPlayer.Builder(getApplication()).build().also { p ->
+    private fun exo(): ExoPlayer = exo ?: Players.build(getApplication()).also { p ->
         exo = p
         p.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playerState.value = playerState.value.copy(playing = isPlaying) }

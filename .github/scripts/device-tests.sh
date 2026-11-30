@@ -59,7 +59,7 @@ tap "Ronflements"; shot 11-analyse-ronflements
 tap "Respiration"; shot 12-analyse-respiration
 # Deuxième nuit arrêtée proprement (maintien 2,6 s du bouton)
 tap "Accueil"; tap "Démarrer ma nuit"; sleep 40
-hold "Maintenir pour terminer"; sleep 6
+adb shell input tap 540 1200; sleep 2; hold "Maintenir pour terminer"; sleep 6
 expect "Respiration"; shot 13-fin-de-nuit
 adb shell dumpsys meminfo $PKG | grep -E "TOTAL|Native Heap|Dalvik Heap" > "$OUT/meminfo.txt" || true
 adb logcat -d | grep -iE "nxsleep|AndroidRuntime|FATAL" > "$OUT/logcat.txt" || true
