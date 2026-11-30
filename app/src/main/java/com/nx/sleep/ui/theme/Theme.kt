@@ -52,6 +52,7 @@ object Nx {
     val backdrop = Brush.verticalGradient(listOf(Color(0xFF0B1033), Color(0xFF070B22), Color(0xFF04071A)))
 }
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun manrope(w: Int) = Font(R.font.manrope, weight = FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 val Manrope = FontFamily(manrope(300), manrope(400), manrope(500), manrope(600), manrope(700), manrope(800))
 

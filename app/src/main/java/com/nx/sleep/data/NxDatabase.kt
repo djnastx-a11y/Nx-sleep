@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [NightEntity::class, EpochEntity::class, EventEntity::class], version = 1, exportSchema = true)
+@Database(entities = [NightEntity::class, EpochEntity::class, EventEntity::class], version = 1, exportSchema = false)
 abstract class NxDatabase : RoomDatabase() {
     abstract fun nights(): NightDao
     abstract fun epochs(): EpochDao
