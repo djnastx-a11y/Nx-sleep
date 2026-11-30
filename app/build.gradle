@@ -1,0 +1,2 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.nx.sleep'; compileSdk 35; defaultConfig { applicationId 'com.nx.sleep'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' } }
