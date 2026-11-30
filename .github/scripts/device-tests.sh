@@ -16,9 +16,12 @@ tap() { # tap sur l'élément dont le texte ou la description contient $1
   if [ -z "$b" ]; then log "ÉCHEC : élément « $1 » introuvable"; RESULT=1; return 1; fi
   set -- $b; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); sleep 2
 }
-hold() { local xml b; xml=$(dump)
-  b=$(echo "$xml" | tr '>' '\n' | grep -E "content-desc=\"[^\"]*$1" | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
-  set -- $b; local x=$(( ($1+$3)/2 )) y=$(( ($2+$4)/2 )); adb shell input swipe $x $y $x $y 2600; sleep 3; }
+hold() { # appui long via événements DOWN / UP explicites
+  local xml b; xml=$(dump)
+  b=$(echo "$xml" | tr '>' '\n' | grep -E "(text|content-desc)=\"[^\"]*$1" | head -1 | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  [ -z "$b" ] && { log "ÉCHEC : « $1 » introuvable pour l'appui long"; RESULT=1; return 1; }
+  set -- $b; local x=$(( ($1+$3)/2 )) y=$(( ($2+$4)/2 ))
+  adb shell input motionevent DOWN $x $y; sleep 3; adb shell input motionevent UP $x $y; sleep 3; }
 expect() { if has "$1"; then log "OK : « $1 » affiché"; else log "ÉCHEC : « $1 » absent"; RESULT=1; fi }
 
 adb logcat -c

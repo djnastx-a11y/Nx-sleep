@@ -6,7 +6,7 @@ Application Android de surveillance du sommeil, des ronflements et de la respira
 
 ## Installation
 
-Téléchargez **NX-Sleep.apk** depuis la page *Releases* du dépôt, puis ouvrez le fichier sur le téléphone. Il faut autoriser l'installation depuis le navigateur ou le gestionnaire de fichiers la première fois.
+Téléchargez **[NX-Sleep.apk](https://github.com/djnastx-a11y/Nx-sleep/raw/claude/nx-sleep-complete-redesign-0yv95c/release/NX-Sleep.apk)** (lien direct), puis ouvrez le fichier sur le téléphone. Il faut autoriser l'installation depuis le navigateur ou le gestionnaire de fichiers la première fois.
 
 - Identifiant : `com.nxempire.sleep`. Il est différent de la V0.3 (`com.nx.sleep`), qui reste installée et intacte.
 - La V0.3 était signée avec une clé de debug générée au hasard à chaque build CI : aucune mise à jour n'était possible. NX Sleep 1.x est signée avec une clé de release fixe, ce qui permet les mises à jour suivantes sans perte de données, tant que la même clé est conservée.
